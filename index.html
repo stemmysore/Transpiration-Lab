@@ -12,9 +12,9 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <style>
     :root {
-      --glass-bg: rgba(15, 23, 42, 0.82);
-      --glass-border: rgba(255, 255, 255, 0.16);
-      --glass-hover: rgba(30, 41, 59, 0.92);
+      --glass-bg: rgba(15, 23, 42, 0.88);
+      --glass-border: rgba(148, 163, 184, 0.24);
+      --glass-hover: rgba(30, 41, 59, 0.94);
       --primary: #10b981;
       --primary-hover: #059669;
       --accent: #38bdf8;
@@ -22,7 +22,7 @@
       --warning: #f59e0b;
       --text-main: #f8fafc;
       --text-muted: #cbd5e1;
-      --shadow-lg: 0 12px 32px rgba(2, 6, 23, 0.45);
+      --shadow-lg: 0 14px 34px rgba(2, 6, 23, 0.5);
     }
 
     * {
@@ -77,18 +77,18 @@
     /* Top-right Eye Toggle (Always accessible) */
     #btn-eye-toggle {
       position: fixed;
-      top: 14px;
-      right: 14px;
+      top: 12px;
+      right: 12px;
       z-index: 50;
-      min-width: 46px;
-      min-height: 46px;
+      min-width: 44px;
+      min-height: 44px;
       border-radius: 999px;
       border: 1px solid var(--glass-border);
       background: var(--glass-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: var(--text-main);
-      font-size: 20px;
+      font-size: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -106,25 +106,25 @@
     /* Top-Left Stopwatch & Lab Clock Card */
     #stopwatch-badge {
       position: fixed;
-      top: 14px;
-      left: 14px;
-      z-index: 20;
-      min-height: 46px;
-      padding: 8px 14px;
-      border-radius: 18px;
+      top: 12px;
+      left: 12px;
+      z-index: 22;
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 14px;
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       box-shadow: var(--shadow-lg);
     }
 
     #analog-clock {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: 2px solid #38bdf8;
       position: relative;
@@ -135,7 +135,7 @@
     #clock-hand-hr {
       position: absolute;
       width: 2px;
-      height: 8px;
+      height: 7px;
       background: #f59e0b;
       left: 50%;
       bottom: 50%;
@@ -147,7 +147,7 @@
     #clock-hand-min {
       position: absolute;
       width: 1.5px;
-      height: 11px;
+      height: 10px;
       background: #38bdf8;
       left: 50%;
       bottom: 50%;
@@ -163,126 +163,193 @@
     }
 
     #sw-time-main {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #f8fafc;
       font-variant-numeric: tabular-nums;
     }
 
     #sw-sub-label {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #7dd3fc;
       font-weight: 500;
     }
 
-    /* Interactive Guided Step Banner (Top-Center) */
-    #step-guide-banner {
+    /* Left & Right Side Panels Overlay (Keeps the Center 3D Scene Completely Clear!) */
+    .lab-sides-overlay {
       position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 18;
-      background: var(--glass-bg);
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      padding: 10px 18px;
-      border-radius: 18px;
-      text-align: center;
-      box-shadow: var(--shadow-lg);
-      max-width: calc(100vw - 270px);
-      transition: all 0.25s ease;
+      top: 66px;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transition: opacity 0.22s ease;
     }
 
+    .lab-sides-overlay.drag-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lab-side-panel {
+      pointer-events: auto;
+      width: 248px;
+      max-height: 100%;
+      overflow-y: auto;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-main);
+      padding: 12px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lab-side-panel::-webkit-scrollbar {
+      width: 5px;
+    }
+    .lab-side-panel::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .lab-side-panel::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 999px;
+    }
+
+    .lab-center-spacer {
+      flex: 1 1 auto;
+      min-width: 0;
+      pointer-events: none;
+    }
+
+    .panel-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .panel-collapse-btn {
+      min-width: 28px;
+      min-height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .panel-collapse-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    .lab-side-panel.collapsed {
+      width: auto !important;
+      min-width: 0;
+      padding: 8px 10px;
+    }
+
+    .lab-side-panel.collapsed .panel-collapsible-body {
+      display: none;
+    }
+
+    .panel-section {
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      padding-top: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Guided Step Instruction Card inside Left Panel */
     #step-badge {
       display: inline-block;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: #34d399;
       background: rgba(16, 185, 129, 0.16);
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-bottom: 3px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 8px;
+      border-radius: 10px;
+      line-height: 1.3;
     }
 
     #step-instruction-text {
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 600;
       color: #ffffff;
-      line-height: 1.35;
+      line-height: 1.4;
     }
 
     #step-instruction-text .kn-sub {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
       color: #bae6fd;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
-    /* Quick Action Helper Pill under Step Banner */
-    #step-helper-row {
-      margin-top: 7px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Dynamic Toast Feedback Pill */
-    #feedback-toast {
-      position: fixed;
-      top: 118px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-10px);
-      z-index: 30;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      color: #f8fafc;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      text-align: center;
-      box-shadow: var(--shadow-lg);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      max-width: 92vw;
-    }
-
-    #feedback-toast.visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Live Condensation & Temperature Telemetry Panel (Right side when running) */
-    #lab-telemetry-panel {
-      position: fixed;
-      top: 72px;
-      right: 14px;
-      z-index: 18;
-      width: 215px;
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 18px;
-      padding: 12px 14px;
-      box-shadow: var(--shadow-lg);
+    /* Live Telemetry inside Right Panel */
+    .tele-card {
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 9px 10px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
     }
 
     .tele-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      gap: 6px;
+      font-size: 11.5px;
       color: #cbd5e1;
     }
 
@@ -290,15 +357,13 @@
       font-weight: 700;
       color: #38bdf8;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
-    .tele-val.warm {
-      color: #fbbf24;
-    }
-
-    .tele-val.dry {
-      color: #94a3b8;
-    }
+    .tele-val.cool { color: #7dd3fc; }
+    .tele-val.warm { color: #fbbf24; }
+    .tele-val.hot  { color: #f87171; }
+    .tele-val.dry  { color: #94a3b8; }
 
     .progress-track {
       width: 100%;
@@ -315,105 +380,81 @@
       transition: width 0.2s ease;
     }
 
-    /* Bottom Control Bar */
-    #bottom-bar {
+    /* Dynamic Toast Feedback Pill (Bottom-center, out of the 3D center!) */
+    #feedback-toast {
       position: fixed;
       bottom: 16px;
       left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 20px;
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      transform: translateX(-50%) translateY(10px);
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #f8fafc;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
       box-shadow: var(--shadow-lg);
-      max-width: calc(100vw - 24px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: min(520px, 90vw);
     }
 
-    @media (max-width: 820px) {
-      #step-guide-banner {
-        top: 68px;
-        max-width: 94vw;
-        padding: 8px 12px;
-      }
-      #lab-telemetry-panel {
-        top: auto;
-        bottom: 84px;
-        right: 12px;
-        width: 185px;
-        padding: 9px 11px;
-      }
-      #bottom-bar {
-        left: 10px;
-        right: 10px;
-        transform: none;
-        max-width: none;
-        justify-content: flex-start;
-        overflow-x: auto;
-        flex-wrap: nowrap;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-      }
-      #bottom-bar::-webkit-scrollbar {
-        display: none;
-      }
+    #feedback-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     /* Drag Floating Cluster (Shown ONLY during OrbitControls drag) */
     #drag-cluster {
       position: fixed;
-      bottom: 20px;
+      bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 25;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 14px;
+      gap: 8px;
+      padding: 7px 12px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       box-shadow: var(--shadow-lg);
     }
 
-    /* Buttons (>= 44px touch targets) */
+    /* Buttons */
     .btn {
-      min-height: 44px;
-      min-width: 44px;
-      padding: 7px 13px;
-      border-radius: 13px;
+      min-height: 38px;
+      min-width: 40px;
+      padding: 6px 10px;
+      border-radius: 11px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.08);
       color: #f8fafc;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      line-height: 1.2;
-      white-space: nowrap;
-      flex-shrink: 0;
+      line-height: 1.22;
+      text-align: center;
+      white-space: normal;
       transition: background 0.18s ease, transform 0.12s ease, border-color 0.18s ease;
     }
 
     .btn:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.17);
     }
 
     .btn:active:not(:disabled) {
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
     .btn:disabled {
@@ -422,24 +463,17 @@
     }
 
     .btn .kn-line {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 500;
       color: #bae6fd;
       margin-top: 1px;
-    }
-
-    .btn-sm {
-      min-height: 36px;
-      padding: 5px 12px;
-      font-size: 12px;
-      border-radius: 10px;
     }
 
     .btn-primary {
       background: linear-gradient(135deg, #10b981, #059669);
       border-color: rgba(167, 243, 208, 0.45);
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
     }
 
     .btn-primary:hover:not(:disabled) {
@@ -447,54 +481,46 @@
     }
 
     .btn-accent {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.48);
       color: #e0f2fe;
     }
 
-    .btn-warning {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: rgba(251, 191, 36, 0.5);
-      color: #fef3c7;
-    }
-
     .btn-danger {
-      background: rgba(239, 68, 68, 0.22);
+      background: rgba(239, 68, 68, 0.2);
       border-color: rgba(248, 113, 113, 0.42);
       color: #fecaca;
     }
 
     .btn-active {
       background: rgba(56, 189, 248, 0.28);
-      border-color: rgba(56, 189, 248, 0.7);
+      border-color: rgba(56, 189, 248, 0.72);
       color: #ffffff;
     }
 
-    /* Temperature Control Pill */
-    .temp-control-pill {
-      min-height: 44px;
-      padding: 6px 12px;
-      border-radius: 13px;
-      border: 1px solid rgba(251, 191, 36, 0.38);
-      background: rgba(245, 158, 11, 0.16);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .temp-label-group {
+    /* Temperature Control Card inside Left Panel */
+    .temp-control-card {
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(245, 158, 11, 0.14);
       display: flex;
       flex-direction: column;
+      gap: 5px;
+    }
+
+    .temp-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: 11.5px;
       font-weight: 600;
       color: #fde68a;
-      line-height: 1.15;
     }
 
     #temp-slider {
-      width: 82px;
-      height: 28px;
+      width: 100%;
+      height: 22px;
       accent-color: #f59e0b;
       cursor: pointer;
     }
@@ -503,8 +529,6 @@
       font-size: 12px;
       font-weight: 700;
       color: #fef3c7;
-      min-width: 38px;
-      text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
@@ -524,9 +548,9 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       color: #f8fafc;
-      padding: 5px 10px;
-      border-radius: 11px;
-      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 10px;
+      font-size: 11px;
       font-weight: 600;
       line-height: 1.25;
       text-align: center;
@@ -548,7 +572,7 @@
 
     .anchor-label .kn-text {
       display: block;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 500;
       color: #7dd3fc;
       margin-top: 1px;
@@ -574,9 +598,9 @@
       max-width: 560px;
       max-height: 86vh;
       overflow-y: auto;
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.96);
       border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 22px;
+      border-radius: 20px;
       padding: 20px;
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
       color: #f8fafc;
@@ -599,8 +623,8 @@
     }
 
     .btn-close-modal {
-      min-width: 44px;
-      min-height: 44px;
+      min-width: 42px;
+      min-height: 42px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.08);
@@ -615,9 +639,9 @@
     .result-box-content {
       background: rgba(16, 185, 129, 0.14);
       border: 1px solid rgba(16, 185, 129, 0.38);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 14px 16px;
-      font-size: 14.5px;
+      font-size: 14px;
       line-height: 1.55;
       color: #ecfdf5;
     }
@@ -627,7 +651,7 @@
       padding-top: 8px;
       border-top: 1px dashed rgba(167, 243, 208, 0.25);
       color: #a7f3d0;
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     #quiz-section {
@@ -635,7 +659,7 @@
     }
 
     .quiz-heading {
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 700;
       color: #7dd3fc;
       margin-bottom: 12px;
@@ -644,13 +668,13 @@
     .quiz-item {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 13px;
       margin-bottom: 12px;
     }
 
     .quiz-q {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       margin-bottom: 10px;
       line-height: 1.45;
@@ -671,16 +695,16 @@
     }
 
     .quiz-opt-btn {
-      min-height: 44px;
+      min-height: 42px;
       width: 100%;
       text-align: left;
-      padding: 10px 14px;
-      border-radius: 12px;
+      padding: 9px 13px;
+      border-radius: 11px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.06);
       color: #f1f5f9;
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.35;
       cursor: pointer;
       transition: background 0.18s ease, border-color 0.18s ease;
@@ -709,10 +733,47 @@
       border-radius: 14px;
       background: rgba(56, 189, 248, 0.16);
       border: 1px solid rgba(56, 189, 248, 0.4);
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       text-align: center;
       color: #e0f2fe;
+    }
+
+    @media (min-width: 1280px) {
+      .lab-side-panel {
+        width: 268px;
+        padding: 14px;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .lab-sides-overlay {
+        top: 62px;
+        left: 6px;
+        right: 6px;
+        bottom: 8px;
+        gap: 6px;
+      }
+      .lab-side-panel {
+        width: 156px;
+        padding: 8px;
+        border-radius: 12px;
+        gap: 8px;
+      }
+      #step-instruction-text {
+        font-size: 11.5px;
+      }
+      #step-instruction-text .kn-sub {
+        font-size: 10.5px;
+      }
+      .btn {
+        font-size: 11px;
+        padding: 5px 7px;
+        min-height: 36px;
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
     }
 
     .hidden {
@@ -741,36 +802,98 @@
       </div>
     </div>
 
-    <!-- Top-Center Interactive Step Guide Banner -->
-    <header id="step-guide-banner" class="interactive">
-      <div id="step-badge">STEP 1 OF 3</div>
-      <div id="step-instruction-text"></div>
-      <div id="step-helper-row">
-        <button id="btn-step-helper" class="btn btn-sm btn-primary"></button>
-      </div>
-    </header>
+    <!-- Left & Right Side Panels (Leaves the Center 3D Activity Completely Clear) -->
+    <div id="lab-sides-overlay" class="lab-sides-overlay">
+      <!-- LEFT PANEL: Guided Instructions + Step Actions + Time/Temp Controls -->
+      <aside id="left-panel" class="lab-side-panel" aria-label="Instructions and Experiment Controls">
+        <div class="panel-header-row">
+          <span id="step-badge">STEP 1: SETUP PLANTS</span>
+          <button id="btn-collapse-left" class="panel-collapse-btn" title="Collapse / Expand Left Panel" aria-label="Toggle Left Panel">◀</button>
+        </div>
 
-    <!-- Dynamic Feedback Toast -->
+        <div class="panel-collapsible-body stack-col">
+          <div id="step-instruction-text"></div>
+
+          <button id="btn-step-helper" class="btn btn-primary"></button>
+
+          <div class="panel-section">
+            <div id="lbl-controls-title" class="section-label">Lab Controls</div>
+            <button id="btn-sw-toggle" class="btn btn-primary"></button>
+            <div class="grid-2">
+              <button id="btn-add-1hr" class="btn btn-accent"></button>
+              <button id="btn-jump-2hr" class="btn btn-accent"></button>
+            </div>
+
+            <!-- Temperature Slider -->
+            <div class="temp-control-card" title="Increase Sunlight & Temperature">
+              <div class="temp-top-row">
+                <span id="temp-title">☀️ Temp</span>
+                <span id="temp-val">28°C</span>
+              </div>
+              <input id="temp-slider" type="range" min="15" max="45" value="28" aria-label="Temperature Celsius" />
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Open Center Spacer so 3D Plants & Table are Never Covered -->
+      <div class="lab-center-spacer"></div>
+
+      <!-- RIGHT PANEL: Telemetry, Camera Views, Observation, Quiz & Settings -->
+      <aside id="right-panel" class="lab-side-panel" aria-label="Telemetry, Camera and Lab Tools">
+        <div class="panel-header-row">
+          <span id="lbl-right-title" class="section-label">Observations</span>
+          <button id="btn-collapse-right" class="panel-collapse-btn" title="Collapse / Expand Right Panel" aria-label="Toggle Right Panel">▶</button>
+        </div>
+
+        <div class="panel-collapsible-body stack-col">
+          <!-- Live Telemetry Card -->
+          <div id="lab-telemetry-panel" class="tele-card">
+            <div class="tele-row">
+              <span id="tele-temp-lbl">☀️ Temp:</span>
+              <span id="tele-temp-val" class="tele-val warm">28°C</span>
+            </div>
+            <div class="tele-row">
+              <span id="tele-baga-lbl">💧 Bag A Water:</span>
+              <span id="tele-baga-val" class="tele-val">0.0 mL</span>
+            </div>
+            <div class="progress-track">
+              <div id="tele-baga-bar" class="progress-fill"></div>
+            </div>
+            <div class="tele-row">
+              <span id="tele-bagb-lbl">🚫 Bag B Water:</span>
+              <span id="tele-bagb-val" class="tele-val dry">0.0 mL</span>
+            </div>
+          </div>
+
+          <!-- Camera Views -->
+          <div class="panel-section">
+            <div id="lbl-camera-title" class="section-label">Camera View</div>
+            <div class="grid-3">
+              <button id="btn-cam-overview" class="btn"></button>
+              <button id="btn-cam-a" class="btn"></button>
+              <button id="btn-cam-b" class="btn"></button>
+            </div>
+          </div>
+
+          <!-- Results, Quiz & Display Tools -->
+          <div class="panel-section">
+            <div class="grid-2">
+              <button id="btn-pass" class="btn btn-accent"></button>
+              <button id="btn-review" class="btn"></button>
+            </div>
+            <div class="grid-2">
+              <button id="btn-label" class="btn"></button>
+              <button id="btn-lang" class="btn"></button>
+            </div>
+            <button id="btn-reset" class="btn btn-danger"></button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Dynamic Feedback Toast (Bottom-center, out of the 3D center!) -->
     <div id="feedback-toast"></div>
-
-    <!-- Live Lab Telemetry Card (Shows during Step 3 Experiment) -->
-    <aside id="lab-telemetry-panel" class="interactive hidden">
-      <div class="tele-row">
-        <span id="tele-temp-lbl">☀️ Temp:</span>
-        <span id="tele-temp-val" class="tele-val warm">28°C</span>
-      </div>
-      <div class="tele-row">
-        <span id="tele-baga-lbl">💧 Bag A Water:</span>
-        <span id="tele-baga-val" class="tele-val">0.0 mL</span>
-      </div>
-      <div class="progress-track">
-        <div id="tele-baga-bar" class="progress-fill"></div>
-      </div>
-      <div class="tele-row">
-        <span id="tele-bagb-lbl">🚫 Bag B Water:</span>
-        <span id="tele-bagb-val" class="tele-val dry">0.0 mL</span>
-      </div>
-    </aside>
 
     <!-- 3D Anchored Labels Layer -->
     <div id="labels-layer">
@@ -779,29 +902,6 @@
       <div id="label-bag-a" class="anchor-label"></div>
       <div id="label-bag-b" class="anchor-label"></div>
     </div>
-
-    <!-- Bottom Interactive Lab Control Bar -->
-    <nav id="bottom-bar" class="interactive" aria-label="Lab Controls">
-      <!-- Stopwatch Start/Pause -->
-      <button id="btn-sw-toggle" class="btn btn-primary"></button>
-      <!-- Time-Lapse Jump Buttons (+1 Hr, 2 Hr, 3 Hr) -->
-      <button id="btn-add-1hr" class="btn btn-accent"></button>
-      <button id="btn-jump-2hr" class="btn btn-accent"></button>
-      <!-- Temperature Slider -->
-      <div class="temp-control-pill" title="Increase Sunlight & Temperature">
-        <div class="temp-label-group">
-          <span id="temp-title">☀️ Temp</span>
-        </div>
-        <input id="temp-slider" type="range" min="15" max="45" value="28" aria-label="Temperature Celsius" />
-        <span id="temp-val">28°C</span>
-      </div>
-      <!-- Lab Navigation & Modes -->
-      <button id="btn-review" class="btn"></button>
-      <button id="btn-pass" class="btn"></button>
-      <button id="btn-label" class="btn"></button>
-      <button id="btn-lang" class="btn"></button>
-      <button id="btn-reset" class="btn btn-danger"></button>
-    </nav>
 
     <!-- Floating Drag Cluster (Shown ONLY while dragging 3D scene) -->
     <div id="drag-cluster" class="interactive hidden">
@@ -831,7 +931,7 @@
     /**
      * ============================================================================
      * HANDS-ON 3D TRANSPIRATION LAB (ಸಸ್ಯಗಳಲ್ಲಿ ಬಾಷ್ಪವಿಸರ್ಜನೆ)
-     * Interactive Step-by-Step Lab:
+     * Interactive Step-by-Step Lab with Side-Panel UI (Unobstructed Center 3D View):
      *  Step 1: Pick & Place Plant A (Leafy) & Plant B (Bare) onto Wooden Table
      *  Step 2: Pick & Cover Both Plants with Plastic Bags + Tie Rings
      *  Step 3: Run Stopwatch (1 Hr / 2 Hr / 3 Hr Time-Lapse) & Increase Temp
@@ -940,6 +1040,8 @@
       uiHidden: false,
       isDragging: false,
       dragRestoreTimeout: null,
+      leftCollapsed: false,
+      rightCollapsed: false,
 
       // Interactive Lab Progression
       plantAPlaced: false,
@@ -960,6 +1062,11 @@
       bagAHighlightTimer: 0,
       bagBHighlightTimer: 0,
 
+      // Smooth Camera Transition Target
+      camLerpActive: false,
+      camTargetPos: new THREE.Vector3(-0.5, 4.5, 10.8),
+      camTargetLook: new THREE.Vector3(-0.6, 1.65, 0),
+
       lastFrameTime: performance.now(),
       quizAnswers: {}
     };
@@ -972,30 +1079,41 @@
       },
       placeBothBtn: { en: '🪴 Place Both Plants on Table', kn: '🪴 ಎರಡೂ ಸಸ್ಯಗಳನ್ನು ಮೇಜಿನ ಮೇಲೆ ಇರಿಸಿ' },
 
-      step2Badge: { en: 'STEP 2: COVER WITH PLASTIC BAGS', kn: 'ಹಂತ 2: ಪ್ಲಾಸ್ಟಿಕ್ ಚೀಲಗಳನ್ನು ಹಾಕಿ' },
+      step2Badge: { en: 'STEP 2: COVER WITH BAGS', kn: 'ಹಂತ 2: ಪ್ಲಾಸ್ಟಿಕ್ ಚೀಲ ಹಾಕಿ' },
       step2Text: {
         en: 'Tap the folded plastic bags (or tap each plant) to cover both plants & tie tightly!',
         kn: 'ಎರಡೂ ಸಸ್ಯಗಳಿಗೆ ಪ್ಲಾಸ್ಟಿಕ್ ಚೀಲಗಳನ್ನು ಹಾಕಲು ಚೀಲಗಳನ್ನು ಅಥವಾ ಸಸ್ಯಗಳನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ!'
       },
       coverBothBtn: { en: '🛍️ Cover Both Plants with Bags', kn: '🛍️ ಎರಡೂ ಸಸ್ಯಗಳಿಗೆ ಪ್ಲಾಸ್ಟಿಕ್ ಚೀಲ ಹಾಕಿ' },
 
-      step3Badge: { en: 'STEP 3: RUN STOPWATCH & TEMPERATURE', kn: 'ಹಂತ 3: ಸ್ಟಾಪ್‌ವಾಚ್ ಮತ್ತು ತಾಪಮಾನ' },
+      step3Badge: { en: 'STEP 3: OBSERVE TRANSPIRATION', kn: 'ಹಂತ 3: ಬಾಷ್ಪವಿಸರ್ಜನೆ ವೀಕ್ಷಿಸಿ' },
       step3Text: {
-        en: 'Start Stopwatch, advance +1 Hour / 2 Hours, & increase Temperature to observe water droplets!',
-        kn: 'ಸ್ಟಾಪ್‌ವಾಚ್ ಪ್ರಾರಂಭಿಸಿ, 1 ಗಂಟೆ / 2 ಗಂಟೆ ಮುಂದುವರಿಸಿ ಮತ್ತು ತಾಪಮಾನ ಹೆಚ್ಚಿಸಿ ವೀಕ್ಷಿಸಿ!'
+        en: 'Start Stopwatch, advance +1 Hr / 2 Hrs, & adjust Temperature to observe water droplets!',
+        kn: 'ಸ್ಟಾಪ್ವಾಚ್ ಪ್ರಾರಂಭಿಸಿ, 1 ಗಂಟೆ / 2 ಗಂಟೆ ಮುಂದುವರಿಸಿ ಮತ್ತು ತಾಪಮಾನ ಹೆಚ್ಚಿಸಿ ವೀಕ್ಷಿಸಿ!'
       },
       viewResultBtn: { en: '📋 View Observation Result', kn: '📋 ವೀಕ್ಷಣೆಯ ಫಲಿತಾಂಶ ನೋಡಿ' },
+
+      controlsTitle: { en: 'Time & Temp Controls', kn: 'ಸಮಯ ಮತ್ತು ತಾಪಮಾನ' },
+      rightTitle: { en: 'Observations & Tools', kn: 'ವೀಕ್ಷಣೆ ಮತ್ತು ಸಾಧನಗಳು' },
+      cameraTitle: { en: 'Camera View', kn: 'ಕ್ಯಾಮೆರಾ ನೋಟ' },
+      camOverview: { en: 'Overview', kn: 'ಪೂರ್ಣ' },
+      camA: { en: 'Plant A', kn: 'ಸಸ್ಯ A' },
+      camB: { en: 'Plant B', kn: 'ಸಸ್ಯ B' },
+
+      teleTemp: { en: '☀️ Temp:', kn: '☀️ ತಾಪಮಾನ:' },
+      teleBagA: { en: '💧 Bag A Water:', kn: '💧 ಚೀಲ A ನೀರು:' },
+      teleBagB: { en: '🚫 Bag B Water:', kn: '🚫 ಚೀಲ B ನೀರು:' },
 
       swStart: { en: '▶ Start', kn: '▶ ಪ್ರಾರಂಭಿಸಿ' },
       swPause: { en: '⏸ Pause', kn: '⏸ ನಿಲ್ಲಿಸಿ' },
       add1Hr: { en: '+1 Hour', kn: '+1 ಗಂಟೆ' },
       jump2Hr: { en: '⏩ 2 Hours', kn: '⏩ 2 ಗಂಟೆ' },
       temp: { en: '☀️ Temp', kn: '☀️ ತಾಪಮಾನ' },
-      review: { en: 'REVIEW', kn: 'ಪುನರಾವಲೋಕನ' },
-      pass: { en: 'PASS', kn: 'ಫಲಿತಾಂಶ' },
-      reset: { en: 'RESET', kn: 'ಮರುಹೊಂದಿಸಿ' },
-      labelOn: { en: 'LABEL: ON', kn: 'ಲೇಬಲ್: ಆನ್' },
-      labelOff: { en: 'LABEL: OFF', kn: 'ಲೇಬಲ್: ಆಫ್' },
+      review: { en: 'Quiz', kn: 'ರಸಪ್ರಶ್ನೆ' },
+      pass: { en: 'Result', kn: 'ಫಲಿತಾಂಶ' },
+      reset: { en: 'Reset Lab', kn: 'ಮರುಹೊಂದಿಸಿ' },
+      labelOn: { en: 'Labels: ON', kn: 'ಲೇಬಲ್: ಆನ್' },
+      labelOff: { en: 'Labels: OFF', kn: 'ಲೇಬಲ್: ಆಫ್' },
 
       plantA: { en: 'Plant A (With Leaves)', kn: 'ಸಸ್ಯ A (ಎಲೆಗಳಿರುವ ಸಸ್ಯ)' },
       plantB: { en: 'Plant B (No Leaves)', kn: 'ಸಸ್ಯ B (ಎಲೆಗಳಿಲ್ಲದ ಸಸ್ಯ)' },
@@ -1004,7 +1122,7 @@
 
       swReady: { en: 'Setup plants & bags first', kn: 'ಮೊದಲು ಸಸ್ಯ ಮತ್ತು ಚೀಲ ಇರಿಸಿ' },
       swActive: { en: 'Time-Lapse Running', kn: 'ಸಮಯ ಚಾಲನೆಯಲ್ಲಿದೆ' },
-      swPaused: { en: 'Stopwatch Paused', kn: 'ಸ್ಟಾಪ್‌ವಾಚ್ ವಿರಾಮ' },
+      swPaused: { en: 'Stopwatch Paused', kn: 'ಸ್ಟಾಪ್ವಾಚ್ ವಿರಾಮ' },
 
       bagAClick: {
         en: '💧 Bag A: Leaf stomata released water vapor → condensed into droplets!',
@@ -1082,6 +1200,9 @@
       foldedBagB: new THREE.Vector3(2.55, 0.06, 1.35)
     };
 
+    const BAG_HEIGHT = 2.45;
+    const BAG_CENTER_Y = 2.26;
+
     // Vapor Particle System & Droplets (Inside Bag A)
     const VAPOR_COUNT = 1000;
     let vaporGeometry, vaporMaterial, vaporPoints;
@@ -1121,7 +1242,7 @@
       scene = new THREE.Scene();
 
       camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.set(-0.6, 4.4, 9.6);
+      camera.position.copy(state.camTargetPos);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1132,7 +1253,7 @@
       container.appendChild(renderer.domElement);
 
       controls = new THREE.OrbitControls(camera, renderer.domElement);
-      controls.target.set(-0.4, 1.85, 0);
+      controls.target.copy(state.camTargetLook);
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
       controls.minDistance = 3.5;
@@ -1404,10 +1525,10 @@
       scene.add(foldedBagBMesh);
       interactiveMeshes.push(foldedBagBMesh);
 
-      // 2. Full Polythene Bag Geometry that covers each plant
+      // 2. Full Polythene Bag Geometry tall enough to enclose all leaves cleanly
       function buildCoverBagGeo() {
-        const height = 1.95;
-        const geo = new THREE.CylinderGeometry(0.74, 0.78, height, 32, 20, false);
+        const height = BAG_HEIGHT;
+        const geo = new THREE.CylinderGeometry(0.76, 0.78, height, 32, 24, false);
         const pos = geo.attributes.position;
         const v = new THREE.Vector3();
         for (let i = 0; i < pos.count; i++) {
@@ -1422,8 +1543,8 @@
             v.z *= pinch;
           }
           // Round dome top
-          if (normY > 0.82) {
-            const domeT = (normY - 0.82) / 0.18;
+          if (normY > 0.84) {
+            const domeT = (normY - 0.84) / 0.16;
             const domeScale = Math.cos(domeT * Math.PI * 0.48);
             v.x *= Math.max(0.06, domeScale);
             v.z *= Math.max(0.06, domeScale);
@@ -1456,7 +1577,7 @@
       });
 
       bagAMesh = new THREE.Mesh(coverGeo, bagAMat);
-      bagAMesh.position.set(POS.plantATable.x, 2.02, POS.plantATable.z);
+      bagAMesh.position.set(POS.plantATable.x, BAG_CENTER_Y, POS.plantATable.z);
       bagAMesh.scale.set(1, 0.01, 1);
       bagAMesh.visible = false;
       bagAMesh.name = 'Bag A';
@@ -1465,7 +1586,7 @@
 
       bagBMat = bagAMat.clone();
       bagBMesh = new THREE.Mesh(coverGeo, bagBMat);
-      bagBMesh.position.set(POS.plantBTable.x, 2.02, POS.plantBTable.z);
+      bagBMesh.position.set(POS.plantBTable.x, BAG_CENTER_Y, POS.plantBTable.z);
       bagBMesh.scale.set(1, 0.01, 1);
       bagBMesh.visible = false;
       bagBMesh.name = 'Bag B';
@@ -1545,15 +1666,15 @@
       dropletInstancedMesh = new THREE.InstancedMesh(dropGeo, dropletMaterial, DROPLET_COUNT);
       dropletInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
-      const bagCenter = new THREE.Vector3(POS.plantATable.x, 2.02, POS.plantATable.z);
+      const bagCenter = new THREE.Vector3(POS.plantATable.x, BAG_CENTER_Y, POS.plantATable.z);
       for (let i = 0; i < DROPLET_COUNT; i++) {
         const frac = i / DROPLET_COUNT;
-        const localY = -0.35 + frac * 1.15;
+        const localY = -0.62 + frac * 1.65;
         const theta = i * 2.39996323;
-        const normY = (localY + 0.975) / 1.95;
-        let radius = 0.71;
-        if (normY > 0.82) {
-          const domeT = (normY - 0.82) / 0.18;
+        const normY = (localY + BAG_HEIGHT * 0.5) / BAG_HEIGHT;
+        let radius = 0.72;
+        if (normY > 0.84) {
+          const domeT = (normY - 0.84) / 0.16;
           radius *= Math.max(0.2, Math.cos(domeT * Math.PI * 0.48));
         }
         const pos = new THREE.Vector3(
@@ -1579,7 +1700,16 @@
     function resetVaporParticle(i, randomizeAge = false) {
       const leaf = leafMeshes[i % leafMeshes.length];
       const worldLeafPos = new THREE.Vector3();
-      leaf.getWorldPosition(worldLeafPos);
+      if (state.plantAPlaced) {
+        leaf.getWorldPosition(worldLeafPos);
+      } else {
+        // Keep initial spawn anchored at Table A coordinates
+        worldLeafPos.set(
+          POS.plantATable.x + (Math.random() - 0.5) * 0.35,
+          1.7 + Math.random() * 1.1,
+          POS.plantATable.z + (Math.random() - 0.5) * 0.35
+        );
+      }
 
       const idx3 = i * 3;
       vaporPositions[idx3] = worldLeafPos.x + (Math.random() - 0.5) * 0.28;
@@ -1592,6 +1722,15 @@
 
       vaporMaxAges[i] = 1.1 + Math.random() * 1.3;
       vaporAges[i] = randomizeAge ? Math.random() * vaporMaxAges[i] : 0;
+    }
+
+    function reseedAllVaporOnTable() {
+      for (let i = 0; i < VAPOR_COUNT; i++) {
+        resetVaporParticle(i, true);
+      }
+      if (vaporGeometry) {
+        vaporGeometry.attributes.position.needsUpdate = true;
+      }
     }
 
     // --------------------------------------------------------------------------
@@ -1622,6 +1761,7 @@
       foldedBagAMesh.visible = false;
       bagAMesh.visible = true;
       tieAMesh.visible = true;
+      reseedAllVaporOnTable();
       SoundFX.playBagCrinkle();
       showToast(getLocalizedText({ en: '🛍️ Plastic Bag A covered & tied tightly!', kn: '🛍️ ಸಸ್ಯ A ಗೆ ಪ್ಲಾಸ್ಟಿಕ್ ಚೀಲ ಹಾಕಿ ಬಿಗಿಯಾಗಿ ಕಟ್ಟಲಾಗಿದೆ!' }));
       updateLabStepUI();
@@ -1647,7 +1787,6 @@
 
     function advanceHours(deltaHours) {
       if (!isLabReadyToRun()) {
-        // Auto-complete setup if user clicks +1 Hour directly for smooth UX
         placePlantA();
         placePlantB();
         coverBagA();
@@ -1677,6 +1816,43 @@
       updateStopwatchUI();
     }
 
+    function applyTemperatureVisuals(tempC) {
+      state.temperatureC = tempC;
+      document.getElementById('temp-slider').value = String(tempC);
+      document.getElementById('temp-val').textContent = `${tempC}°C`;
+      const teleTempEl = document.getElementById('tele-temp-val');
+      teleTempEl.textContent = `${tempC}°C`;
+      teleTempEl.classList.remove('cool', 'warm', 'hot');
+      if (tempC < 22) teleTempEl.classList.add('cool');
+      else if (tempC < 34) teleTempEl.classList.add('warm');
+      else teleTempEl.classList.add('hot');
+
+      const tNorm = (tempC - 15) / 30;
+      sunLight.intensity = 0.75 + tNorm * 0.95;
+      sunLight.color.setHSL(0.12 - tNorm * 0.04, 0.9, 0.92 - tNorm * 0.1);
+      sunHaloMesh.scale.setScalar(0.85 + tNorm * 0.65);
+      sunHaloMesh.material.color.setHSL(0.13 - tNorm * 0.05, 0.95, 0.58);
+    }
+
+    function focusCameraPreset(preset) {
+      if (preset === 'overview') {
+        state.camTargetPos.set(-0.5, 4.5, 10.8);
+        state.camTargetLook.set(-0.6, 1.65, 0);
+      } else if (preset === 'plantA') {
+        const baseX = state.plantAPlaced ? POS.plantATable.x : POS.plantATray.x;
+        const baseZ = state.plantAPlaced ? POS.plantATable.z : POS.plantATray.z;
+        state.camTargetPos.set(baseX, 3.1, baseZ + 4.4);
+        state.camTargetLook.set(baseX, 1.95, baseZ);
+      } else if (preset === 'plantB') {
+        const baseX = state.plantBPlaced ? POS.plantBTable.x : POS.plantBTray.x;
+        const baseZ = state.plantBPlaced ? POS.plantBTable.z : POS.plantBTray.z;
+        state.camTargetPos.set(baseX, 3.1, baseZ + 4.4);
+        state.camTargetLook.set(baseX, 1.95, baseZ);
+      }
+      state.camLerpActive = true;
+      SoundFX.playChime(520);
+    }
+
     function resetLab() {
       state.plantAPlaced = false;
       state.plantBPlaced = false;
@@ -1688,6 +1864,10 @@
       state.condensationLevel = 0.0;
       state.bagAHighlightTimer = 0;
       state.bagBHighlightTimer = 0;
+      state.quizAnswers = {};
+
+      applyTemperatureVisuals(28);
+      focusCameraPreset('overview');
 
       foldedBagAMesh.visible = true;
       foldedBagBMesh.visible = true;
@@ -1721,6 +1901,15 @@
       const btnLang = document.getElementById('btn-lang');
       const btnReset = document.getElementById('btn-reset');
 
+      const btnCollapseLeft = document.getElementById('btn-collapse-left');
+      const btnCollapseRight = document.getElementById('btn-collapse-right');
+      const leftPanel = document.getElementById('left-panel');
+      const rightPanel = document.getElementById('right-panel');
+
+      const btnCamOverview = document.getElementById('btn-cam-overview');
+      const btnCamA = document.getElementById('btn-cam-a');
+      const btnCamB = document.getElementById('btn-cam-b');
+
       const btnDrag1Hr = document.getElementById('btn-drag-1hr');
       const btnDragReview = document.getElementById('btn-drag-review');
       const btnDragStop = document.getElementById('btn-drag-stop');
@@ -1732,6 +1921,19 @@
         const uiRoot = document.getElementById('ui-root');
         uiRoot.classList.toggle('ui-completely-hidden', state.uiHidden);
         btnEye.style.opacity = state.uiHidden ? '0.65' : '1';
+      });
+
+      // Collapse / Expand Side Panels
+      btnCollapseLeft.addEventListener('click', () => {
+        state.leftCollapsed = !state.leftCollapsed;
+        leftPanel.classList.toggle('collapsed', state.leftCollapsed);
+        btnCollapseLeft.textContent = state.leftCollapsed ? '▶' : '◀';
+      });
+
+      btnCollapseRight.addEventListener('click', () => {
+        state.rightCollapsed = !state.rightCollapsed;
+        rightPanel.classList.toggle('collapsed', state.rightCollapsed);
+        btnCollapseRight.textContent = state.rightCollapsed ? '◀' : '▶';
       });
 
       // Guided Step Helper Button
@@ -1776,16 +1978,13 @@
 
       // Temperature Slider (15°C to 45°C)
       tempSlider.addEventListener('input', (e) => {
-        state.temperatureC = parseInt(e.target.value, 10);
-        document.getElementById('temp-val').textContent = `${state.temperatureC}°C`;
-        document.getElementById('tele-temp-val').textContent = `${state.temperatureC}°C`;
-
-        const tNorm = (state.temperatureC - 15) / 30;
-        sunLight.intensity = 0.75 + tNorm * 0.95;
-        sunLight.color.setHSL(0.12 - tNorm * 0.04, 0.9, 0.92 - tNorm * 0.1);
-        sunHaloMesh.scale.setScalar(0.85 + tNorm * 0.65);
-        sunHaloMesh.material.color.setHSL(0.13 - tNorm * 0.05, 0.95, 0.58);
+        applyTemperatureVisuals(parseInt(e.target.value, 10));
       });
+
+      // Camera View Presets
+      btnCamOverview.addEventListener('click', () => focusCameraPreset('overview'));
+      btnCamA.addEventListener('click', () => focusCameraPreset('plantA'));
+      btnCamB.addEventListener('click', () => focusCameraPreset('plantB'));
 
       // Review & Pass Modals
       btnReview.addEventListener('click', () => openModal(true));
@@ -1829,14 +2028,15 @@
         }
       });
 
-      // OrbitControls Drag Hide/Restore ("Touch once, all buttons hide")
+      // OrbitControls Drag Hide/Restore
       controls.addEventListener('start', () => {
+        state.camLerpActive = false;
         if (state.dragRestoreTimeout) {
           clearTimeout(state.dragRestoreTimeout);
           state.dragRestoreTimeout = null;
         }
         state.isDragging = true;
-        document.getElementById('bottom-bar').classList.add('hidden');
+        document.getElementById('lab-sides-overlay').classList.add('drag-hidden');
         document.getElementById('labels-layer').classList.add('hidden');
         document.getElementById('drag-cluster').classList.remove('hidden');
       });
@@ -1845,7 +2045,7 @@
         if (state.dragRestoreTimeout) clearTimeout(state.dragRestoreTimeout);
         state.dragRestoreTimeout = setTimeout(() => {
           restoreUIAfterDrag();
-        }, 1400);
+        }, 1200);
       });
 
       // Canvas Tap Detection for Raycaster
@@ -1867,6 +2067,7 @@
         }
       });
 
+      applyTemperatureVisuals(state.temperatureC);
       updateLabStepUI();
       updateStopwatchUI();
     }
@@ -1874,7 +2075,7 @@
     function restoreUIAfterDrag() {
       state.isDragging = false;
       document.getElementById('drag-cluster').classList.add('hidden');
-      document.getElementById('bottom-bar').classList.remove('hidden');
+      document.getElementById('lab-sides-overlay').classList.remove('drag-hidden');
       if (state.labelsVisible) {
         document.getElementById('labels-layer').classList.remove('hidden');
       }
@@ -1891,7 +2092,7 @@
       );
 
       raycaster.setFromCamera(mouse, camera);
-      const intersects = raycaster.intersectObjects(interactiveMeshes, false);
+      const intersects = raycaster.intersectObjects(interactiveMeshes, false).filter((hit) => hit.object.visible);
 
       if (intersects.length > 0) {
         const hitObj = intersects[0].object;
@@ -2030,13 +2231,13 @@
         instrEl.innerHTML = formatBilingualHTML(I18N.step1Text.en, I18N.step1Text.kn, 'kn-sub');
         helperBtn.innerHTML = formatBilingualHTML(I18N.placeBothBtn.en, I18N.placeBothBtn.kn);
         helperBtn.classList.remove('hidden');
-        telePanel.classList.add('hidden');
+        telePanel.classList.remove('hidden');
       } else if (!state.bagAPlaced || !state.bagBPlaced) {
         badgeEl.textContent = getLocalizedText(I18N.step2Badge);
         instrEl.innerHTML = formatBilingualHTML(I18N.step2Text.en, I18N.step2Text.kn, 'kn-sub');
         helperBtn.innerHTML = formatBilingualHTML(I18N.coverBothBtn.en, I18N.coverBothBtn.kn);
         helperBtn.classList.remove('hidden');
-        telePanel.classList.add('hidden');
+        telePanel.classList.remove('hidden');
       } else {
         badgeEl.textContent = getLocalizedText(I18N.step3Badge);
         instrEl.innerHTML = formatBilingualHTML(I18N.step3Text.en, I18N.step3Text.kn, 'kn-sub');
@@ -2082,6 +2283,18 @@
       document.getElementById('btn-review').innerHTML = formatBilingualHTML(I18N.review.en, I18N.review.kn);
       document.getElementById('btn-pass').innerHTML = formatBilingualHTML(I18N.pass.en, I18N.pass.kn);
       document.getElementById('btn-reset').innerHTML = formatBilingualHTML(I18N.reset.en, I18N.reset.kn);
+
+      document.getElementById('lbl-controls-title').textContent = getLocalizedText(I18N.controlsTitle);
+      document.getElementById('lbl-right-title').textContent = getLocalizedText(I18N.rightTitle);
+      document.getElementById('lbl-camera-title').textContent = getLocalizedText(I18N.cameraTitle);
+
+      document.getElementById('btn-cam-overview').innerHTML = formatBilingualHTML(I18N.camOverview.en, I18N.camOverview.kn);
+      document.getElementById('btn-cam-a').innerHTML = formatBilingualHTML(I18N.camA.en, I18N.camA.kn);
+      document.getElementById('btn-cam-b').innerHTML = formatBilingualHTML(I18N.camB.en, I18N.camB.kn);
+
+      document.getElementById('tele-temp-lbl').textContent = getLocalizedText(I18N.teleTemp);
+      document.getElementById('tele-baga-lbl').textContent = getLocalizedText(I18N.teleBagA);
+      document.getElementById('tele-bagb-lbl').textContent = getLocalizedText(I18N.teleBagB);
 
       document.getElementById('btn-drag-1hr').innerHTML = formatBilingualHTML(I18N.add1Hr.en, I18N.add1Hr.kn);
       document.getElementById('btn-drag-review').innerHTML = formatBilingualHTML(I18N.review.en, I18N.review.kn);
@@ -2166,7 +2379,7 @@
           btn.className = 'quiz-opt-btn';
           if (mode === 'EN') btn.innerHTML = opt.en;
           else if (mode === 'KN') btn.innerHTML = opt.kn;
-          else btn.innerHTML = `${opt.en}<br><span style="color:#bae6fd;font-size:12.5px;">${opt.kn}</span>`;
+          else btn.innerHTML = `${opt.en}<br><span style="color:#bae6fd;font-size:12px;">${opt.kn}</span>`;
 
           if (chosenIdx !== undefined) {
             if (opt.correct) btn.classList.add('correct');
@@ -2220,13 +2433,13 @@
     function updateAnchoredLabels() {
       if (!state.labelsVisible || state.isDragging || state.uiHidden) return;
 
-      const pAPos = plantAGroup.position.clone().add(new THREE.Vector3(0, 2.95, 0));
-      const pBPos = plantBGroup.position.clone().add(new THREE.Vector3(0, 2.85, 0));
+      const pAPos = plantAGroup.position.clone().add(new THREE.Vector3(0, 3.65, 0));
+      const pBPos = plantBGroup.position.clone().add(new THREE.Vector3(0, 3.15, 0));
       const bAPos = state.bagAPlaced
-        ? new THREE.Vector3(POS.plantATable.x, 2.15, 0.78)
+        ? new THREE.Vector3(POS.plantATable.x, 2.2, 0.8)
         : POS.foldedBagA.clone().add(new THREE.Vector3(0, 0.35, 0));
       const bBPos = state.bagBPlaced
-        ? new THREE.Vector3(POS.plantBTable.x, 2.15, 0.78)
+        ? new THREE.Vector3(POS.plantBTable.x, 2.2, 0.8)
         : POS.foldedBagB.clone().add(new THREE.Vector3(0, 0.35, 0));
 
       const items = [
@@ -2263,6 +2476,17 @@
       const now = performance.now();
       const dt = Math.min((now - state.lastFrameTime) / 1000, 0.05);
       state.lastFrameTime = now;
+
+      if (state.camLerpActive) {
+        camera.position.lerp(state.camTargetPos, Math.min(1, dt * 6));
+        controls.target.lerp(state.camTargetLook, Math.min(1, dt * 6));
+        if (
+          camera.position.distanceTo(state.camTargetPos) < 0.04 &&
+          controls.target.distanceTo(state.camTargetLook) < 0.04
+        ) {
+          state.camLerpActive = false;
+        }
+      }
 
       controls.update();
       updateBlinks(dt);
@@ -2358,9 +2582,9 @@
             vaporPositions[idx3 + 2] += vaporVelocities[idx3 + 2] * dt * speedMult;
 
             const dx = vaporPositions[idx3] - POS.plantATable.x;
-            const dy = vaporPositions[idx3 + 1] - 2.02;
+            const dy = vaporPositions[idx3 + 1] - BAG_CENTER_Y;
             const dz = vaporPositions[idx3 + 2] - POS.plantATable.z;
-            if (Math.hypot(dx, dz) > 0.68 || dy > 0.88) {
+            if (Math.hypot(dx, dz) > 0.68 || dy > 1.08) {
               resetVaporParticle(i, false);
             }
           }
